@@ -151,7 +151,7 @@ El resumen (`buildProfitabilityResponse`) se arma a partir del detalle, y ahí s
 
 ### Notas por integración
 
-**meli-api.** Base `MELI_API_BASE_URL` (por defecto `https://api.meli.loquieroaca.com`), clave en `MELI_API_KEY` con el header `MELI_API_KEY_HEADER` (por defecto `x-api-key`); si no hay clave, se llama sin header. Timeout de 10 s. El porcentaje se toma del primer campo presente entre `sale_fee_details.meli_percentage_fee`, `sale_fee_details.percentage_fee`, `percentage` y `percentage_fee`; si no viene ninguno, queda en **0** sin aviso. Cualquier error se convierte en `DependencyError('meli-api')`.
+**meli-api.** Base `MELI_API_BASE_URL` (por defecto `https://api.meli.loquieroaca.com`), clave en `MELI_API_KEY` con el header `MELI_API_KEY_HEADER` (por defecto `x-internal-api-key`). Tiene que ser la misma que `INTERNAL_API_KEY` de meli-api, que la exige en este endpoint: sin clave, o con una incorrecta, responde `401`. Timeout de 10 s. El porcentaje se toma del primer campo presente entre `sale_fee_details.meli_percentage_fee`, `sale_fee_details.percentage_fee`, `percentage` y `percentage_fee`; si no viene ninguno, queda en **0** sin aviso. Cualquier error se convierte en `DependencyError('meli-api')`.
 
 **Madre API.** Base `MADRE_API_BASE_URL`. La búsqueda de productos y la de categorías son públicas; la de impuestos usa `x-internal-api-key: MADRE_INTERNAL_API_KEY`. Timeout de 30 s. Los errores se convierten en `MadreHttpError` con el código de Madre, o `500` si no hubo respuesta. Un `404` se trata como dato faltante (resultado en cero), no como error.
 
@@ -194,8 +194,8 @@ En los 503 y 500 escribe en el log una línea con el `correlationId`, el endpoin
 | `MADRE_API_BASE_URL` | Sí | — | URL de Madre. Sin ella todo cálculo responde `503 madre-api`. |
 | `MADRE_INTERNAL_API_KEY` | Sí | — | Clave interna de Madre, para los impuestos. |
 | `MELI_API_BASE_URL` | No | `https://api.meli.loquieroaca.com` | URL de meli-api. |
-| `MELI_API_KEY` | No | — | Clave de meli-api. |
-| `MELI_API_KEY_HEADER` | No | `x-api-key` | Header en el que se envía `MELI_API_KEY`. |
+| `MELI_API_KEY` | Sí | — | Clave de meli-api (su `INTERNAL_API_KEY`). Sin ella no se obtiene la comisión de Mercado Libre. |
+| `MELI_API_KEY_HEADER` | No | `x-internal-api-key` | Header en el que se envía `MELI_API_KEY`. |
 | `SWAGGER_PATH` | No | `/api/docs` | Ruta de Swagger. |
 | `DOCS_SITE_ENABLED` | No | `true` | Publica el sitio de documentación. |
 | `DOCS_SITE_PATH` | No | `/docs` | Ruta del sitio de documentación. |
@@ -218,6 +218,7 @@ npm run test:e2e        # e2e (test/), levanta la app completa
 |---|---|
 | `getProfitability.bulk.spec.ts` | Que la falla de la comisión de un producto no tire el lote, y que la falla del dólar sí. |
 | `all-exceptions.filter.spec.ts` | Formato de los 503 y 500 y que las `HttpException` pasen intactas. |
+| `GetCommissionCategoryRepository.spec.ts` | En qué header se manda la clave a meli-api. |
 | `docs-site.router.spec.ts` | Que el sitio solo sirva los archivos de la lista, y el comportamiento con y sin credenciales. |
 | `test/app.e2e-spec.ts` | `/health` público y `/` protegido por clave. |
 

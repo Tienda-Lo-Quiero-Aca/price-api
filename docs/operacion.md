@@ -146,7 +146,7 @@ La clave (`API_KEY`) es una sola, compartida por todos los consumidores. Al camb
 
 meli-api no está informando comisiones. En los lotes se ve distinto: no hay 503, pero muchos productos vuelven con `resolved: false` y en el log aparece `Bulk profitability: N of M items could not resolve their Mercado Libre commission`.
 
-**Qué hacer:** revisar meli-api y su token de Mercado Libre. Price API no guarda nada, así que cuando meli-api vuelve, los cálculos vuelven solos.
+**Qué hacer:** si `cause` dice `status 401`, meli-api está rechazando la clave: `MELI_API_KEY` tiene que ser igual a `INTERNAL_API_KEY` de meli-api, y `MELI_API_KEY_HEADER`, si está definida, tiene que valer `x-internal-api-key`. En cualquier otro caso, revisar meli-api y su token de Mercado Libre. Price API no guarda nada, así que cuando meli-api vuelve, los cálculos vuelven solos.
 
 ### `503` con `failedDependency: "madre-api"` en todos los pedidos
 
