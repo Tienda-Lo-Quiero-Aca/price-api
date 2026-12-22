@@ -1,4 +1,6 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { UNRESOLVED_REASONS } from 'src/core/interactor/getProfitability/getProfitability.types';
+import type { UnresolvedReason } from 'src/core/interactor/getProfitability/getProfitability.types';
 
 class ProfitabilityInputDto {
   @ApiProperty({
@@ -116,6 +118,15 @@ class ProfitabilityStatusDto {
       'Los consumidores no deberian tomar decisiones de precio con este flag en false.',
   })
   resolved: boolean;
+
+  @ApiPropertyOptional({
+    enum: UNRESOLVED_REASONS,
+    isArray: true,
+    example: ['category_taxes_not_found'],
+    description:
+      'Que dato falto para poder calcular. Solo viene cuando resolved es false.',
+  })
+  unresolvedReasons?: UnresolvedReason[];
 }
 
 export class GetProfitabilityResponseDto {

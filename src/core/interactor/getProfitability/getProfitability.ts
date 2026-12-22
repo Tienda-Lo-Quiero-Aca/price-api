@@ -19,6 +19,7 @@ import {
   GetProfitabilityRequest,
   PricingFetchersResult,
   SalesChannel,
+  UnresolvedReason,
 } from './getProfitability.types';
 import { GetProfitabilityBySalesChannelResponseDto } from 'src/app/controllers/GetProfitability/dto/get-profitability-by-sales-channel-response.dto';
 import { GetProfitabilityBySalesChannelDetailsResponseDto } from 'src/app/controllers/GetProfitability/dto/get-profitability-by-sales-channel-details-response.dto';
@@ -160,14 +161,19 @@ export class GetProfitabilityInteractor {
         );
         return this.mapSalesChannelDetailResponse(
           body,
-          this.buildZeroedDetailedResult({
-            mla: '',
-            categoryId: '',
-            publicationType: body.salesChannel,
-            sku: body.sku,
-            salePrice: body.salePrice,
-            meliContributionPercentage: 0,
-          }),
+          this.buildZeroedDetailedResult(
+            {
+              mla: '',
+              categoryId: '',
+              publicationType: body.salesChannel,
+              sku: body.sku,
+              salePrice: body.salePrice,
+              meliContributionPercentage: 0,
+            },
+            productStatuses.has(body.sku)
+              ? ['category_not_found']
+              : ['product_not_found', 'category_not_found'],
+          ),
         );
       }
 
@@ -209,6 +215,9 @@ export class GetProfitabilityInteractor {
         profitable,
         shouldPause: !profitable,
         resolved: detail.unresolved !== true,
+        ...(detail.unresolvedReasons && {
+          unresolvedReasons: detail.unresolvedReasons,
+        }),
       },
     };
   }
@@ -245,6 +254,9 @@ export class GetProfitabilityInteractor {
         profitable,
         shouldPause: !profitable,
         resolved: detail.unresolved !== true,
+        ...(detail.unresolvedReasons && {
+          unresolvedReasons: detail.unresolvedReasons,
+        }),
       },
     };
   }
@@ -273,14 +285,17 @@ export class GetProfitabilityInteractor {
               error instanceof Error ? error.message : 'Unknown Madre error',
           })}`,
         );
-        return this.buildZeroedDetailedResult({
-          mla: '',
-          categoryId: '',
-          publicationType: body.salesChannel,
-          sku: body.sku,
-          salePrice: body.salePrice,
-          meliContributionPercentage: 0,
-        });
+        return this.buildZeroedDetailedResult(
+          {
+            mla: '',
+            categoryId: '',
+            publicationType: body.salesChannel,
+            sku: body.sku,
+            salePrice: body.salePrice,
+            meliContributionPercentage: 0,
+          },
+          ['category_not_found'],
+        );
       }
 
       throw error;
@@ -290,14 +305,17 @@ export class GetProfitabilityInteractor {
       this.logger.warn(
         `Returning zeroed profitability detail because categoryId was not found for sku ${body.sku}`,
       );
-      return this.buildZeroedDetailedResult({
-        mla: '',
-        categoryId: '',
-        publicationType: body.salesChannel,
-        sku: body.sku,
-        salePrice: body.salePrice,
-        meliContributionPercentage: 0,
-      });
+      return this.buildZeroedDetailedResult(
+        {
+          mla: '',
+          categoryId: '',
+          publicationType: body.salesChannel,
+          sku: body.sku,
+          salePrice: body.salePrice,
+          meliContributionPercentage: 0,
+        },
+        ['category_not_found'],
+      );
     }
 
     return this.calculateDetailedResult({
@@ -430,7 +448,10 @@ export class GetProfitabilityInteractor {
               error instanceof Error ? error.message : 'Unknown Madre error',
           })}`,
         );
-        return this.buildZeroedDetailedResult(body);
+        // Se piden en orden: si ya hay producto, lo que falto son los impuestos.
+        return this.buildZeroedDetailedResult(body, [
+          productStatus ? 'category_taxes_not_found' : 'product_not_found',
+        ]);
       }
 
       throw error;
@@ -481,6 +502,9 @@ export class GetProfitabilityInteractor {
         profitable,
         shouldPause: !profitable,
         resolved: detail.unresolved !== true,
+        ...(detail.unresolvedReasons && {
+          unresolvedReasons: detail.unresolvedReasons,
+        }),
       },
     };
   }
@@ -556,7 +580,12 @@ export class GetProfitabilityInteractor {
           hasCommissionCategory: Boolean(commissionCategory),
         })}`,
       );
-      return this.buildZeroedDetailedResult(body);
+      const reasons: UnresolvedReason[] = [];
+      if (!productStatus) reasons.push('product_not_found');
+      if (!taxes) reasons.push('category_taxes_not_found');
+      if (!commissionCategory) reasons.push('commission_unavailable');
+
+      return this.buildZeroedDetailedResult(body, reasons);
     }
 
     const fetchers: PricingFetchersResult = {
@@ -634,12 +663,14 @@ export class GetProfitabilityInteractor {
 
   private buildZeroedDetailedResult(
     body: GetProfitabilityRequest,
+    unresolvedReasons: UnresolvedReason[],
   ): GetProfitabilityDetailedResult {
     const salePrice = body.salePrice;
     const meliContributionPercentage = body.meliContributionPercentage ?? 0;
 
     return {
       unresolved: true,
+      unresolvedReasons,
       input: {
         mla: body.mla,
         categoryId: body.categoryId,

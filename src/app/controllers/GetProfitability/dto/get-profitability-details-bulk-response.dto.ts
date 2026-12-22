@@ -6,7 +6,7 @@ export class GetProfitabilityDetailsBulkResponseDto {
     type: [GetProfitabilityDetailsResponseDto],
     description:
       'Las posiciones se respetan: items[i] siempre corresponde al body[i] de la request. ' +
-      'Un item que no se pudo calcular viene con status.resolved = false y valores en cero; ' +
+      'Un item que no se pudo calcular viene con unresolved = true, el motivo en unresolvedReasons y valores en cero; ' +
       'esos ceros no son una medicion y no deberian usarse para decidir precios.',
   })
   items: GetProfitabilityDetailsResponseDto[];

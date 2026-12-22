@@ -71,6 +71,20 @@ export interface PrecioResult {
   discount: string;
 }
 
+/** Dato que falto para poder calcular. Los consumidores dependen de estos valores. */
+export const UNRESOLVED_REASONS = [
+  /** El SKU no esta en Madre. */
+  'product_not_found',
+  /** Solo canales externos: el SKU no tiene categoria de Mercado Libre en Madre. */
+  'category_not_found',
+  /** La categoria no tiene impuestos cargados en Madre. */
+  'category_taxes_not_found',
+  /** Solo lotes de Mercado Libre: meli-api no informo la comision. */
+  'commission_unavailable',
+] as const;
+
+export type UnresolvedReason = (typeof UNRESOLVED_REASONS)[number];
+
 export interface GetProfitabilityDetailedResult {
   /**
    * true cuando el resultado son ceros de relleno porque falto algun dato de
@@ -79,6 +93,8 @@ export interface GetProfitabilityDetailedResult {
    * ahora eran indistinguibles para los consumidores.
    */
   unresolved?: boolean;
+  /** Que falto. Solo viene cuando unresolved es true. */
+  unresolvedReasons?: UnresolvedReason[];
   input: {
     mla: string;
     categoryId: string;

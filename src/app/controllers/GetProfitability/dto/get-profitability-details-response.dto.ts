@@ -1,4 +1,6 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { UNRESOLVED_REASONS } from 'src/core/interactor/getProfitability/getProfitability.types';
+import type { UnresolvedReason } from 'src/core/interactor/getProfitability/getProfitability.types';
 
 class ProfitabilityDetailInputDto {
   @ApiProperty({ example: 'MLA123456789' })
@@ -118,6 +120,22 @@ class ProfitabilityPrecioDto {
 }
 
 export class GetProfitabilityDetailsResponseDto {
+  @ApiPropertyOptional({
+    example: true,
+    description:
+      'Solo viene, en true, cuando falto un dato y los importes son ceros de relleno.',
+  })
+  unresolved?: boolean;
+
+  @ApiPropertyOptional({
+    enum: UNRESOLVED_REASONS,
+    isArray: true,
+    example: ['category_taxes_not_found'],
+    description:
+      'Que dato falto para poder calcular. Solo viene cuando unresolved es true.',
+  })
+  unresolvedReasons?: UnresolvedReason[];
+
   @ApiProperty({ type: ProfitabilityDetailInputDto })
   input: ProfitabilityDetailInputDto;
 
