@@ -122,6 +122,7 @@ curl -s -X POST "$PRICE_API_URL/internal/getProfit" \
 | `status.profitable` | `true` si se pudo calcular con datos completos, peso mayor a cero y SKU con formato de Amazon. **No mira si hay ganancia.** |
 | `status.shouldPause` | Siempre lo opuesto a `profitable`. |
 | `status.resolved` | `false` si faltó un dato y todo vino en cero. |
+| `status.unresolvedReasons` | Qué dato faltó. Solo viene si `resolved` es `false`. Ver los [motivos posibles](errores.md#motivos). |
 
 Ver [Ganancia y margen](funcional.md#ganancia-y-margen) y [Cuándo conviene y cuándo pausar](funcional.md#cuándo-conviene-y-cuándo-pausar).
 
@@ -207,7 +208,7 @@ Mismo body que el resumen. Devuelve cada paso del cálculo.
 | `precio.suggestedPrice` | Precio piso. |
 | `precio.discount` | Descuento posible, texto con dos decimales y `%`. Negativo si el precio está debajo del piso. |
 
-El detalle **no trae `status`**. Cuando el cálculo queda incompleto trae `"unresolved": true` además de los ceros; cuando está completo, ese campo no aparece.
+El detalle **no trae `status`**. Cuando el cálculo queda incompleto trae, además de los ceros, `"unresolved": true` y el motivo en `unresolvedReasons`; cuando está completo, esos campos no aparecen. Ver los [motivos posibles](errores.md#motivos).
 
 El significado de cada costo está en [Los costos, uno por uno](funcional.md#los-costos-uno-por-uno).
 
@@ -329,7 +330,7 @@ Mismo body. Devuelve los mismos bloques que el [detalle de Mercado Libre](#detal
 - `input` tiene `sku`, `salePrice` y `salesChannel`.
 - `datosBase.categoryId` es la categoría encontrada en Madre.
 - `costosOperativos.commissionMpPercentage` es la comisión fija del canal.
-- **Trae `status`** (`profitable`, `shouldPause`, `resolved`), con la regla de canales externos.
+- **Trae `status`** (`profitable`, `shouldPause`, `resolved` y, si no se pudo calcular, `unresolvedReasons`), con la regla de canales externos.
 
 ### Detalle en lote en canales
 

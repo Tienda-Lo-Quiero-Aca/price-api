@@ -144,7 +144,7 @@ La clave (`API_KEY`) es una sola, compartida por todos los consumidores. Al camb
 
 ### Muchos `503` con `failedDependency: "meli-api"`
 
-meli-api no está informando comisiones. En los lotes se ve distinto: no hay 503, pero muchos productos vuelven con `resolved: false` y en el log aparece `Bulk profitability: N of M items could not resolve their Mercado Libre commission`.
+meli-api no está informando comisiones. En los lotes se ve distinto: no hay 503, pero muchos productos vuelven con `resolved: false` y `unresolvedReasons: ["commission_unavailable"]`, y en el log aparece `Bulk profitability: N of M items could not resolve their Mercado Libre commission`.
 
 **Qué hacer:** si `cause` dice `status 401`, meli-api está rechazando la clave: `MELI_API_KEY` tiene que ser igual a `INTERNAL_API_KEY` de meli-api, y `MELI_API_KEY_HEADER`, si está definida, tiene que valer `x-internal-api-key`. En cualquier otro caso, revisar meli-api y su token de Mercado Libre. Price API no guarda nada, así que cuando meli-api vuelve, los cálculos vuelven solos.
 
@@ -158,7 +158,7 @@ Solo pasa si no hay ninguna cotización guardada, o sea, al poco tiempo de reini
 
 ### Muchos resultados con `resolved: false`
 
-Faltan datos en Madre. En el log aparece `Returning zeroed profitability detail…` con el SKU y qué faltaba (`hasProductStatus`, `hasTaxes`, `hasCommissionCategory`). Lo más común es una categoría nueva sin impuestos cargados. Ver [Errores y cálculos incompletos](errores.md#cálculos-incompletos).
+Mirar `unresolvedReasons` en la respuesta. Si dice `commission_unavailable`, el problema es meli-api (ver arriba). Los otros motivos son datos que faltan en Madre. En el log aparece `Returning zeroed profitability detail…` con el SKU y qué faltaba (`hasProductStatus`, `hasTaxes`, `hasCommissionCategory`). Lo más común es una categoría nueva sin impuestos cargados. Ver [Errores y cálculos incompletos](errores.md#cálculos-incompletos).
 
 ### Un consumidor pausó productos que convenían
 

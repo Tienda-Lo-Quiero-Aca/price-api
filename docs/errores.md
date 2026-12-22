@@ -50,14 +50,27 @@ En la respuesta incompleta, `input` conserva lo que se pidió (incluido el preci
 
 ### Motivos
 
-| Motivo | Mercado Libre | Canal externo | Qué hacer |
-|---|---|---|---|
-| El SKU no está en Madre (sin relevamiento de Amazon) | ✓ | ✓ | Verificar que el producto esté relevado en Madre. |
-| La categoría no tiene impuestos cargados en Madre | ✓ | ✓ | Cargar la categoría en la tabla de impuestos de Madre. |
-| El SKU no tiene una publicación de Mercado Libre asociada en Madre, así que no hay categoría | — | ✓ | Asociar el SKU a una publicación en Madre. |
-| Mercado Libre no informó la comisión de ese producto | Solo en lotes | — | Reintentar. En un pedido de a uno, este caso es un [error 503](#meli-api). |
+La respuesta dice qué faltó en la lista `unresolvedReasons`, que viene al lado de `resolved` (o de `unresolved`). Si el cálculo está completo, el campo no aparece.
 
-El servicio no dice cuál de los motivos fue: queda en el log del servidor (`Returning zeroed profitability detail…`), con el SKU y qué dato faltaba.
+```json
+"status": {
+  "profitable": false,
+  "shouldPause": true,
+  "resolved": false,
+  "unresolvedReasons": ["category_taxes_not_found"]
+}
+```
+
+| `unresolvedReasons` | Qué significa | Mercado Libre | Canal externo | Qué hacer |
+|---|---|---|---|---|
+| `product_not_found` | El SKU no está en Madre (sin relevamiento de Amazon) | ✓ | ✓ | Verificar que el producto esté relevado en Madre. |
+| `category_taxes_not_found` | La categoría no tiene impuestos cargados en Madre | ✓ | ✓ | Cargar la categoría en la tabla de impuestos de Madre. |
+| `category_not_found` | El SKU no tiene una publicación de Mercado Libre asociada en Madre, así que no hay categoría | — | ✓ | Asociar el SKU a una publicación en Madre. |
+| `commission_unavailable` | Mercado Libre no informó la comisión de ese producto | Solo en lotes | — | Reintentar. Si vuelve en todos los productos, el problema es la conexión con meli-api, no los productos: ver [Operación](operacion.md). En un pedido de a uno, este caso es un [error 503](#meli-api). |
+
+Puede venir más de un motivo. Los pedidos de a uno se detienen en el primer dato que falta, así que informan uno solo; los lotes informan todos los que detectan. Sin categoría no se pueden buscar los impuestos, así que `category_not_found` nunca viene junto con `category_taxes_not_found`.
+
+El mismo dato queda en el log del servidor (`Returning zeroed profitability detail…`), con el SKU.
 
 ### Cálculo completo, pero `profitable: false`
 

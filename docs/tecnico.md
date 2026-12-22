@@ -88,7 +88,7 @@ Todos los caminos terminan en `buildDetailedResultFromResolvedData`, que corre l
 | `calculateResultados` | Costos totales y ganancia operativa |
 | `calculatePrecio` | Precio piso y descuento posible |
 
-Si falta el producto, los impuestos o la comisión, devuelve `buildZeroedDetailedResult` (todo en cero y `unresolved: true`).
+Si falta el producto, los impuestos o la comisión, devuelve `buildZeroedDetailedResult` (todo en cero, `unresolved: true` y el motivo en `unresolvedReasons`). Los motivos posibles están en `UNRESOLVED_REASONS` (`getProfitability.types.ts`); quienes consumen la API dependen de esos nombres.
 
 El resumen (`buildProfitabilityResponse`) se arma a partir del detalle, y ahí se decide `profitable` con `isProfitable` (Mercado Libre) o `isSalesChannelProfitable` (canales).
 
@@ -225,6 +225,7 @@ npm run test:e2e        # e2e (test/), levanta la app completa
 |---|---|
 | `getProfitability.bulk.spec.ts` | Que la falla de la comisión de un producto no tire el lote, y que la falla del dólar sí. |
 | `all-exceptions.filter.spec.ts` | Formato de los 503 y 500 y que las `HttpException` pasen intactas. |
+| `getProfitability.unresolved.spec.ts` | Que cada dato que falta se informe con su motivo, en Mercado Libre y en canales, de a uno y en lote. |
 | `getPricingVariables.spec.ts` | Que las variables publicadas coincidan con las que usa el cálculo, y el aviso de cotización vencida. |
 | `GetCommissionCategoryRepository.spec.ts` | En qué header se manda la clave a meli-api. |
 | `docs-site.router.spec.ts` | Que el sitio solo sirva los archivos de la lista, y el comportamiento con y sin credenciales. |
