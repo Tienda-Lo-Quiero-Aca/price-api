@@ -107,7 +107,8 @@ export class GetCommissionCategoryRepository
   private getHeaders(): Record<string, string> {
     const apiKey = this.configService.get<string>('MELI_API_KEY');
     const apiKeyHeader =
-      this.configService.get<string>('MELI_API_KEY_HEADER') ?? 'x-api-key';
+      this.configService.get<string>('MELI_API_KEY_HEADER') ??
+      'x-internal-api-key';
 
     return {
       accept: 'application/json',
