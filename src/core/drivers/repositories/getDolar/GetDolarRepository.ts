@@ -72,15 +72,19 @@ export class GetDolarRepository implements IGetDolarRepository {
         );
       }
 
+      const fetchedAt = Date.now();
+      const expiresAt = fetchedAt + GetDolarRepository.CACHE_TTL_MS;
       const value = {
         buy,
         sell,
         officialBuy,
+        fetchedAt,
+        expiresAt,
       };
 
       this.cachedValue = {
         value,
-        expiresAt: Date.now() + GetDolarRepository.CACHE_TTL_MS,
+        expiresAt,
       };
 
       return value;

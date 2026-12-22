@@ -25,6 +25,7 @@ export PRICE_API_KEY="..."
 |---|---|
 | [Mercado Libre](#mercado-libre) | Resumen · Detalle · Resumen en lote · Detalle en lote |
 | [Canales externos](#canales-externos) | Resumen · Detalle · Detalle en lote |
+| [Variables del cálculo](#variables-del-cálculo) | Dólar, comisiones y costos fijos vigentes |
 | [Estado del servicio](#estado-del-servicio) | Health check · Prueba de clave |
 
 ### Convenciones
@@ -349,6 +350,79 @@ curl -s -X POST "$PRICE_API_URL/internal/getProfit/channel/details/bulk?perPage=
     {"sku":"B08S348KVR","salePrice":236999,"salesChannel":"fravega"}
   ]'
 ```
+
+---
+
+## Variables del cálculo
+
+```
+GET /internal/pricing/variables
+```
+
+Devuelve los valores generales que el cálculo está usando en este momento, para mostrarlos en un panel. Es de solo lectura: no permite cambiarlos.
+
+```bash
+curl -s "$PRICE_API_URL/internal/pricing/variables" -H "x-api-key: $PRICE_API_KEY"
+```
+
+**Respuesta** (los campos que terminan en `Percent` están en %: `25` es 25 %)
+
+```json
+{
+  "dolar": {
+    "mep": 1200,
+    "official": 1000,
+    "tcTlq": 1230,
+    "tcAmco": 1020,
+    "tlqSurchargePercent": 2.5,
+    "amcoSurchargePercent": 2,
+    "source": "criptoya",
+    "updatedAt": "2026-12-22T15:00:00.000Z",
+    "expiresAt": "2026-12-23T03:00:00.000Z",
+    "stale": false
+  },
+  "pricing": {
+    "targetOperatingProfitPercent": 25,
+    "salesTaxesPercent": 2,
+    "utilityPercent": 0,
+    "salesChannelMaxDiscountPercent": 40
+  },
+  "salesChannelCommissionsPercent": { "megatone": 18.15, "fravega": 13.915, "oncity": 15 },
+  "costs": {
+    "averageShippingArs": 11000,
+    "usaWarehouseUsd": 20,
+    "volumetricWeightMultiplier": 1.35
+  },
+  "courier": { "fixedUsd": 3, "usdPerVolumetricKg": 10.50775, "productCostPercent": 1 },
+  "importDuties": { "exemptionUsd": 400, "freightUsdPerKg": 2.5, "productCostSurchargePercent": 1 }
+}
+```
+
+| Campo | Descripción |
+|---|---|
+| `dolar.mep` · `dolar.official` | Dólar MEP y oficial, sin recargo. |
+| `dolar.tcTlq` | MEP + recargo. Se usa para el producto, el depósito y los impuestos de importación. |
+| `dolar.tcAmco` | Oficial + recargo. Se usa para el courier. |
+| `dolar.updatedAt` · `dolar.expiresAt` | Cuándo se obtuvo la cotización y hasta cuándo se reutiliza (12 horas), en UTC. |
+| `dolar.stale` | `true` si la cotización venció y se sigue usando porque CriptoYa no responde. |
+| `pricing.targetOperatingProfitPercent` | Ganancia operativa que busca el precio piso. |
+| `pricing.salesTaxesPercent` | Impuestos sobre la venta. |
+| `pricing.utilityPercent` | Utilidad adicional. |
+| `pricing.salesChannelMaxDiscountPercent` | Descuento posible máximo para que un producto convenga en un canal externo. |
+| `salesChannelCommissionsPercent` | Comisión fija de cada canal externo. |
+| `costs.averageShippingArs` | Envío promedio al comprador, en pesos. |
+| `costs.usaWarehouseUsd` | Depósito en USA por producto. |
+| `costs.volumetricWeightMultiplier` | Peso volumétrico = peso real × este valor. |
+| `courier.fixedUsd` · `courier.usdPerVolumetricKg` | Costo del courier: fijo por envío y por kilo volumétrico (flete, seguro y despacho sumados). |
+| `courier.productCostPercent` | % del costo del producto que se suma al courier. |
+| `importDuties.exemptionUsd` | Franquicia de importación. |
+| `importDuties.freightUsdPerKg` · `importDuties.productCostSurchargePercent` | Lo que se suma al costo del producto para obtener el valor en aduana. |
+
+No incluye lo que depende de cada producto: la comisión de Mercado Libre, los impuestos de la categoría, el precio en Amazon y el peso. Eso está en el [detalle de un producto](#detalle-de-un-producto).
+
+Si no hay ninguna cotización del dólar disponible responde `503` con `failedDependency: "criptoya"`, igual que los cálculos.
+
+Conviene llamarlo desde el servidor del panel y no desde el navegador, para no exponer la clave.
 
 ---
 

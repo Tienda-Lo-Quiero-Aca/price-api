@@ -98,10 +98,11 @@ El resumen (`buildProfitabilityResponse`) se arma a partir del detalle, y ahí s
 
 | Necesito cambiar… | Archivo |
 |---|---|
-| Ganancia objetivo, impuestos sobre la venta, comisiones de canales | `core/interactor/getProfitability/getProfitability.config.ts` |
+| Cualquier valor fijo del cálculo: ganancia objetivo, comisiones de canales, envío, courier, recargos del dólar | `core/interactor/getProfitability/getProfitability.config.ts` |
 | Fórmula de un costo | `core/interactor/getProfitability/calculators/*.ts` |
 | Regla de `profitable` / `shouldPause` | `core/interactor/getProfitability/getProfitability.ts` (`isProfitable`, `isSalesChannelProfitable`) |
 | Qué pasa si falta un dato | `core/interactor/getProfitability/getProfitability.ts` (`shouldReturnZeroedResult`, `buildZeroedDetailedResult`) |
+| Variables que se muestran en el panel | `core/interactor/getPricingVariables/getPricingVariables.ts` |
 | Validación de los pedidos, canales válidos, tope de 50 | `app/services/getProfitability/get-profitability.service.ts` |
 | Endpoints, paginado, ejemplos de Swagger | `app/controllers/GetProfitability/GetProfitability.controller.ts` |
 | Forma de las respuestas en Swagger | `app/controllers/GetProfitability/dto/*.ts` |
@@ -117,22 +118,28 @@ El resumen (`buildProfitabilityResponse`) se arma a partir del detalle, y ahí s
 
 ## Valores fijos del cálculo
 
+Están todos en `GET_PROFITABILITY_CONFIG` (`getProfitability.config.ts`). De ahí los leen los calculadores y también `GET /internal/pricing/variables`, así que un cambio en ese archivo se ve en los dos lados. Un valor nuevo va ahí, no suelto en una fórmula.
+
+| Valor | Campo |
+|---|---|
+| Ganancia operativa objetivo | `targetOperatingProfitPercent: 0.25` |
+| Impuestos sobre la venta | `meliTaxesPercent: 0.02` |
+| Utilidad adicional | `utilityPercent: 0` |
+| Comisiones de canales | `salesChannelCommissions` |
+| Tope de descuento en canales | `salesChannelMaxDiscountPercent: 40` |
+| Recargos del dólar | `exchangeRates` (`1.025` sobre el MEP, `1.02` sobre el oficial) |
+| Envío promedio | `averageShippingArs: 11000` |
+| Depósito en USA | `usaWarehouseUsd: 20` |
+| Peso volumétrico | `volumetricWeightMultiplier: 1.35` |
+| Tarifas del courier | `courier` |
+| Franquicia y valor en aduana | `importDuties` |
+
+Otros valores fijos, que no son parte del precio:
+
 | Valor | Cuánto | Dónde |
 |---|---|---|
-| Ganancia operativa objetivo | `targetOperatingProfitPercent: 0.25` | `getProfitability.config.ts` |
-| Impuestos sobre la venta | `meliTaxesPercent: 0.02` | `getProfitability.config.ts` |
-| Utilidad adicional | `utilityPercent: 0` | `getProfitability.config.ts` |
-| Comisiones de canales | `salesChannelCommissions` | `getProfitability.config.ts` |
-| Envío promedio | `ENVIO_ML_PROMEDIO_AMOUNT = 11000` | `calculateCostosOperativos.ts` |
-| Franquicia de importación | `400 * tcTlq` | `calculateCostosOperativos.ts` |
-| Valor en aduana | `precioAmz * 1.01 + 2.5 * weightKg * tcTlq` | `calculateCostosOperativos.ts` |
-| Depósito en USA | `20 * tcTlq` | `calculateDepositoUsa.ts` |
-| Tarifas del courier | fórmula completa | `calculateCostosAmco.ts` |
-| Peso volumétrico | `weightKg * 1.35` | `calculatepesoVolumetrico.ts` |
 | Libras a kilos | `0.45359237` | `calculateDatosBase.ts` |
-| Recargos del dólar | `officialBuy * 1.02`, `buy * 1.025` | `calculateValorDolar.ts` |
 | IVA 11 % → 10,5 % | `normalizeIvaCatAranc` | `calculateEmo.ts` |
-| Tope de descuento en canales | `discountPercent > 40` | `getProfitability.ts` |
 | Formato de SKU | `/^B0[A-Z0-9]{8}$/` | `getProfitability.ts` |
 | Tope de lote | `MAX_BULK_ITEMS = 50` | `get-profitability.service.ts` |
 | Vigencia del dólar | `CACHE_TTL_MS = 12 h` | `GetDolarRepository.ts` |
@@ -218,6 +225,7 @@ npm run test:e2e        # e2e (test/), levanta la app completa
 |---|---|
 | `getProfitability.bulk.spec.ts` | Que la falla de la comisión de un producto no tire el lote, y que la falla del dólar sí. |
 | `all-exceptions.filter.spec.ts` | Formato de los 503 y 500 y que las `HttpException` pasen intactas. |
+| `getPricingVariables.spec.ts` | Que las variables publicadas coincidan con las que usa el cálculo, y el aviso de cotización vencida. |
 | `GetCommissionCategoryRepository.spec.ts` | En qué header se manda la clave a meli-api. |
 | `docs-site.router.spec.ts` | Que el sitio solo sirva los archivos de la lista, y el comportamiento con y sin credenciales. |
 | `test/app.e2e-spec.ts` | `/health` público y `/` protegido por clave. |

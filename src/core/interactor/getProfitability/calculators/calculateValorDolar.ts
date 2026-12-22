@@ -1,4 +1,5 @@
 import { DolarEntity } from 'src/core/entitis/getDolar/DolarEntity';
+import { GET_PROFITABILITY_CONFIG } from '../getProfitability.config';
 import { TiposDeCambioResult } from '../getProfitability.types';
 
 function roundCurrency(value: number): number {
@@ -8,8 +9,12 @@ function roundCurrency(value: number): number {
 export function calculateValorDolar(
   officialDolar: DolarEntity,
 ): TiposDeCambioResult {
+  const { exchangeRates } = GET_PROFITABILITY_CONFIG;
+
   return {
-    tcAmco: roundCurrency(officialDolar.officialBuy * 1.02),
-    tcTlq: roundCurrency(officialDolar.buy * 1.025),
+    tcAmco: roundCurrency(
+      officialDolar.officialBuy * exchangeRates.amcoMultiplier,
+    ),
+    tcTlq: roundCurrency(officialDolar.buy * exchangeRates.tlqMultiplier),
   };
 }
