@@ -5,10 +5,9 @@ import {
   PricingFetchersResult,
   TiposDeCambioResult,
 } from '../getProfitability.types';
+import { GET_PROFITABILITY_CONFIG } from '../getProfitability.config';
 import { calculateCostosAmco } from './calculateCostosAmco';
 import { calculateDepositoUsa } from './calculateDepositoUsa';
-
-const ENVIO_ML_PROMEDIO_AMOUNT = 11000;
 
 function roundCurrency(value: number): number {
   return Number(value.toFixed(2));
@@ -20,6 +19,7 @@ export function calculateCostosOperativos(
   tiposDeCambio: TiposDeCambioResult,
   emo: EmoResult,
 ): CostosOperativosResult {
+  const { importDuties } = GET_PROFITABILITY_CONFIG;
   const commissionMpPercentage = fetchers.commissionCategory.percentage;
   const precioAmzAmount = roundCurrency(
     fetchers.productStatus.amazonPrice * tiposDeCambio.tcTlq,
@@ -31,9 +31,12 @@ export function calculateCostosOperativos(
     precioAmzAmount,
   });
   const importBaseAmount = roundCurrency(
-    precioAmzAmount * 1.01 + 2.5 * datosBase.weightKg * tiposDeCambio.tcTlq,
+    precioAmzAmount * importDuties.productCostMultiplier +
+      importDuties.freightUsdPerKg * datosBase.weightKg * tiposDeCambio.tcTlq,
   );
-  const thresholdAmount = roundCurrency(400 * tiposDeCambio.tcTlq);
+  const thresholdAmount = roundCurrency(
+    importDuties.exemptionUsd * tiposDeCambio.tcTlq,
+  );
   const taxableExcessAmount =
     importBaseAmount > thresholdAmount
       ? roundCurrency(importBaseAmount - thresholdAmount)
@@ -48,7 +51,7 @@ export function calculateCostosOperativos(
 
   return {
     commissionMpPercentage,
-    envioMlAmount: ENVIO_ML_PROMEDIO_AMOUNT,
+    envioMlAmount: GET_PROFITABILITY_CONFIG.averageShippingArs,
     precioAmzAmount,
     depositoUsaAmount,
     costosAmcoAmount,

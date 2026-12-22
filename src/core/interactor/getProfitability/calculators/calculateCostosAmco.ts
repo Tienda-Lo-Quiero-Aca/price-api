@@ -1,3 +1,5 @@
+import { GET_PROFITABILITY_CONFIG } from '../getProfitability.config';
+
 function roundCurrency(value: number): number {
   return Number(value.toFixed(2));
 }
@@ -13,11 +15,19 @@ export function calculateCostosAmco({
   tcAmco,
   precioAmzAmount,
 }: CalculateCostosAmcoParams): number {
+  const { courier } = GET_PROFITABILITY_CONFIG;
   const subtotalUsd =
-    pesoVolumetrico * 7 +
-    pesoVolumetrico * 0.65 * 1.1 +
-    3 +
-    (((250 / 200) + ((255 * 1.21) / 200)) * pesoVolumetrico);
+    pesoVolumetrico * courier.freightUsdPerKg +
+    pesoVolumetrico *
+      courier.freightExtraUsdPerKg *
+      courier.freightExtraMultiplier +
+    courier.fixedUsd +
+    (courier.handlingUsd / courier.handlingKgDivisor +
+      (courier.handlingTaxedUsd * courier.handlingTaxMultiplier) /
+        courier.handlingKgDivisor) *
+      pesoVolumetrico;
 
-  return roundCurrency(subtotalUsd * tcAmco + precioAmzAmount * 0.01);
+  return roundCurrency(
+    subtotalUsd * tcAmco + precioAmzAmount * courier.productCostPercent,
+  );
 }

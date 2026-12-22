@@ -278,7 +278,7 @@ El mismo producto en Frávega a $250.000 tiene precio piso $214.779,39 (comisió
 
 ## Valores fijos del cálculo
 
-No dependen del producto ni del momento: están definidos en el servicio y cambiarlos requiere un deploy. Dónde está cada uno en el código figura en [Arquitectura y configuración](tecnico.md#valores-fijos-del-cálculo).
+No dependen del producto ni del momento: están definidos en el servicio y cambiarlos requiere un deploy. Dónde está cada uno en el código figura en [Arquitectura y configuración](tecnico.md#valores-fijos-del-cálculo). Los valores vigentes, junto con el dólar del momento, se pueden consultar en [Variables del cálculo](api.md#variables-del-cálculo).
 
 | Valor | Cuánto |
 |---|---|

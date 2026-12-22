@@ -490,7 +490,10 @@ export class GetProfitabilityInteractor {
   ): boolean {
     const discountPercent = this.parsePercent(detail.precio.discount);
 
-    if (discountPercent <= 0 || discountPercent > 40) {
+    if (
+      discountPercent <= 0 ||
+      discountPercent > GET_PROFITABILITY_CONFIG.salesChannelMaxDiscountPercent
+    ) {
       return false;
     }
 

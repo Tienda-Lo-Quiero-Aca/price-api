@@ -3,6 +3,8 @@ import {
   GET_COMMISSION_CATEGORY_REPOSITORY,
 } from '../../../core/adapters/meli-api/getCommissionCategory/IGetCommissionCategoryRepository';
 import { GetProfitabilitycontroller } from '../../controllers/GetProfitability/GetProfitability.controller';
+import { PricingVariablesController } from '../../controllers/PricingVariables/PricingVariables.controller';
+import { GetPricingVariablesInteractor } from '../../../core/interactor/getPricingVariables/getPricingVariables';
 import { GetProfitabilityService } from '../../services/getProfitability/get-profitability.service';
 import { GET_DOLAR_REPOSITORY } from '../../../core/adapters/getDolar/IGetDolarRepository';
 import {
@@ -30,10 +32,11 @@ import { GetTaxesRepository } from '../../../core/drivers/repositories/madre-api
 import { MadreHttpClient } from '../../../core/drivers/repositories/madre-api/http/MadreHttpClient';
 
 @Module({
-  controllers: [GetProfitabilitycontroller],
+  controllers: [GetProfitabilitycontroller, PricingVariablesController],
   providers: [
     GetProfitabilityService,
     GetProfitabilityInteractor,
+    GetPricingVariablesInteractor,
     GetPriceSkuInteractor,
     GetDolarValueInteractor,
     GetTaxesInteractor,

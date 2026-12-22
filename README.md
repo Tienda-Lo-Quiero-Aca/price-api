@@ -15,6 +15,7 @@ No modifica nada: solo calcula. Las decisiones (sumarse a una promoción, pausar
 | **Precio piso** | El precio mínimo de venta que deja un 25 % de ganancia operativa. |
 | **Detalle del cálculo** | Cada costo por separado: producto, depósito en USA, courier, impuestos de importación, envío, comisión. |
 | **Lotes** | Hasta 50 productos por llamado. |
+| **Variables vigentes** | El dólar, las comisiones y los costos fijos que se están usando, para mostrarlos en un panel. |
 
 ## Cómo funciona
 
@@ -91,7 +92,7 @@ Antes de usar la respuesta para pausar algo, mirar `status.resolved`: si es `fal
 
 | Documento | Qué explica |
 |---|---|
-| [Referencia de la API](docs/api.md) | Los ocho endpoints, con parámetros, ejemplos y respuestas. |
+| [Referencia de la API](docs/api.md) | Los diez endpoints, con parámetros, ejemplos y respuestas. |
 
 **Técnico**
 
